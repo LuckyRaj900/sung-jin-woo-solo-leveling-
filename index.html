@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SUNG JIN-WOO — Shadow Monarch Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --void: #000005;
+      --abyss: #04040f;
+      --shadow: #0c0c20;
+      --electric: #4040ff;
+      --neon: #6666ff;
+      --ice-blue: #00cfff;
+      --purple: #8800ff;
+      --purple-glow: #aa44ff;
+      --gold: #ffcc00;
+      --gold-dark: #cc9900;
+      --white: #e8e8ff;
+      --dim: rgba(232,232,255,0.55);
+      --glass: rgba(100,100,255,0.04);
+      --glass-border: rgba(68,68,255,0.25);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--void);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    #cursor {
+      width:16px; height:16px;
+      border:2px solid var(--ice-blue);
+      border-radius:50%;
+      position:fixed; pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%);
+      transition:width .2s,height .2s,border-color .2s;
+      box-shadow:0 0 10px var(--ice-blue);
+      mix-blend-mode:screen;
+    }
+    #cursor-dot {
+      width:4px; height:4px;
+      background:var(--ice-blue);
+      border-radius:50%;
+      position:fixed; pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%);
+    }
+
+    /* BG */
+    #bg-canvas { position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none; }
+
+    /* SCANLINES */
+    body::after {
+      content:'';
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,10,.12) 2px,rgba(0,0,10,.12) 4px);
+      pointer-events:none; z-index:997;
+    }
+
+    /* NAV */
+    nav {
+      position:fixed;top:0;width:100%;z-index:100;
+      padding:16px 60px;
+      display:flex;justify-content:space-between;align-items:center;
+      background:linear-gradient(to bottom,rgba(0,0,5,.98),rgba(0,0,5,.6));
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--glass-border);
+    }
+    .nav-logo {
+      display:flex;align-items:center;gap:12px;
+      font-family:'Orbitron',monospace;
+      font-size:.95rem;font-weight:900;letter-spacing:4px;
+      color:var(--ice-blue);
+      text-shadow:0 0 20px rgba(0,207,255,.5);
+    }
+    .logo-rank {
+      background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+      color:#000; font-size:.6rem; padding:3px 8px; border-radius:2px; letter-spacing:2px;
+    }
+    .nav-links { display:flex;gap:36px;list-style:none; }
+    .nav-links a {
+      text-decoration:none; color:rgba(232,232,255,.55);
+      font-size:.78rem; font-weight:600; letter-spacing:3px; text-transform:uppercase;
+      font-family:'Share Tech Mono',monospace;
+      transition:all .3s; position:relative;
+    }
+    .nav-links a:hover { color:var(--ice-blue); text-shadow:0 0 12px var(--ice-blue); }
+
+    /* HERO */
+    .hero {
+      position:relative;z-index:2;
+      min-height:100vh;
+      display:flex;align-items:center;
+      padding:100px 60px 60px;
+      overflow:hidden;
+      gap:40px;
+    }
+    .hero-left { flex:1; }
+
+    .hero-rank-badge {
+      display:inline-flex;align-items:center;gap:8px;
+      border:1px solid var(--gold);
+      padding:6px 16px; border-radius:2px;
+      font-family:'Share Tech Mono',monospace;
+      font-size:.72rem; letter-spacing:4px; color:var(--gold);
+      margin-bottom:28px;
+      background:rgba(255,204,0,.05);
+      box-shadow:0 0 20px rgba(255,204,0,.15);
+      animation:fadeL 1s ease .2s both;
+    }
+    .hero-name {
+      font-family:'Orbitron',monospace;
+      font-size:clamp(2.8rem,7vw,6.5rem);
+      font-weight:900; line-height:.95;
+      margin-bottom:12px;
+      animation:fadeL 1s ease .4s both;
+    }
+    .hero-name .l1 { color:var(--white); display:block; }
+    .hero-name .l2 {
+      display:block;
+      background:linear-gradient(90deg,var(--electric),var(--ice-blue),var(--purple-glow));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 0 20px rgba(68,68,255,.5));
+    }
+    .hero-sub {
+      font-family:'Share Tech Mono',monospace;
+      font-size:.95rem; color:var(--purple-glow);
+      letter-spacing:6px; text-transform:uppercase;
+      margin-bottom:22px;
+      animation:fadeL 1s ease .6s both;
+      text-shadow:0 0 15px rgba(170,68,255,.5);
+    }
+    .hero-desc {
+      font-size:1.05rem; color:var(--dim);
+      max-width:440px; line-height:1.8;
+      margin-bottom:36px;
+      animation:fadeL 1s ease .8s both;
+    }
+    .hero-stats {
+      display:flex;gap:24px;margin-bottom:36px;
+      animation:fadeL 1s ease 1s both;
+    }
+    .stat {
+      text-align:center;
+      border:1px solid var(--glass-border);
+      padding:12px 18px; border-radius:4px;
+      background:var(--glass); backdrop-filter:blur(8px);
+    }
+    .stat-val {
+      font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;
+      color:var(--ice-blue); text-shadow:0 0 12px rgba(0,207,255,.5);
+    }
+    .stat-lbl {
+      font-family:'Share Tech Mono',monospace;font-size:.62rem;
+      letter-spacing:2px;color:var(--dim);margin-top:4px;
+    }
+    .hero-cta {
+      display:flex;gap:16px;
+      animation:fadeL 1s ease 1.2s both;
+    }
+    .btn {
+      padding:12px 28px; border-radius:3px;
+      font-family:'Orbitron',monospace; font-size:.7rem;
+      font-weight:700; letter-spacing:3px; text-transform:uppercase;
+      cursor:pointer; text-decoration:none;
+      transition:all .3s; border:none;
+    }
+    .btn-arise {
+      background:linear-gradient(135deg,var(--electric),var(--purple));
+      color:#fff;
+      box-shadow:0 0 30px rgba(68,68,255,.5);
+    }
+    .btn-arise:hover { transform:translateY(-3px); box-shadow:0 0 60px rgba(68,68,255,.8); }
+    .btn-cmd {
+      background:transparent; color:var(--gold);
+      border:1px solid var(--gold);
+      box-shadow:0 0 20px rgba(255,204,0,.15);
+    }
+    .btn-cmd:hover { background:rgba(255,204,0,.08); transform:translateY(-3px); box-shadow:0 0 40px rgba(255,204,0,.35); }
+
+    /* HERO RIGHT */
+    .hero-right {
+      flex:0 0 460px;
+      position:relative;
+      display:flex;align-items:center;justify-content:center;
+      animation:fadeR 1s ease .5s both;
+    }
+    .jinwoo-wrap {
+      position:relative;width:400px;height:500px;
+      display:flex;align-items:flex-end;justify-content:center;
+    }
+    .jinwoo-img {
+      height:480px;width:auto;object-fit:contain;
+      position:relative;z-index:3;
+      filter:drop-shadow(0 0 40px rgba(68,68,255,.7)) drop-shadow(0 0 100px rgba(68,68,255,.3));
+      animation:jFloat 6s ease-in-out infinite;
+    }
+    @keyframes jFloat {
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-16px);filter:drop-shadow(0 0 70px rgba(68,68,255,1)) drop-shadow(0 0 140px rgba(68,68,255,.5));}
+    }
+    .orb {
+      position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;
+    }
+    .o1{width:340px;height:340px;background:rgba(68,68,255,.12);top:50%;left:50%;transform:translate(-50%,-50%);}
+    .o2{width:200px;height:200px;background:rgba(136,0,255,.1);top:20%;right:-20px;animation:op 4s ease-in-out infinite alternate;}
+    .o3{width:160px;height:160px;background:rgba(0,207,255,.08);bottom:10%;left:-10px;animation:op 5s ease-in-out 1s infinite alternate;}
+    @keyframes op{from{transform:scale(1);}to{transform:scale(1.4);}}
+    .rune-ring {
+      position:absolute;width:460px;height:460px;
+      border-radius:50%;border:1px solid rgba(68,68,255,.2);
+      top:50%;left:50%;transform:translate(-50%,-50%);
+      animation:spin 20s linear infinite;
+    }
+    .rune-ring::before {
+      content:'';position:absolute;inset:-3px;border-radius:50%;
+      border:2px dashed rgba(68,68,255,.1);
+      animation:spin 15s linear infinite reverse;
+    }
+    .rune-ring::after {
+      content:'';position:absolute;inset:-20px;border-radius:50%;
+      border:1px solid rgba(255,204,0,.08);
+      animation:spin 30s linear infinite;
+    }
+    @keyframes spin{from{transform:translate(-50%,-50%) rotate(0);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+    /* SYSTEM POPUP */
+    .sys-popup {
+      position:fixed;bottom:28px;right:28px;z-index:200;
+      background:rgba(4,4,20,.93);
+      border:1px solid var(--electric);
+      border-radius:6px;padding:18px 22px;min-width:260px;
+      box-shadow:0 0 40px rgba(68,68,255,.3);
+      animation:popIn .5s ease 2s both;
+      backdrop-filter:blur(16px);
+    }
+    @keyframes popIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+    .sys-title {
+      font-family:'Share Tech Mono',monospace;font-size:.68rem;
+      letter-spacing:3px;color:var(--electric);margin-bottom:10px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .sys-title::before{content:'';width:6px;height:6px;background:var(--electric);border-radius:50%;animation:blink 1.2s ease-in-out infinite;}
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+    .sys-msg{font-size:.88rem;color:var(--white);line-height:1.6;}
+    .sys-msg strong{color:var(--gold);}
+    .sys-close {
+      position:absolute;top:10px;right:12px;
+      cursor:pointer;color:var(--dim);font-size:1rem;
+      background:none;border:none;transition:color .2s;
+    }
+    .sys-close:hover{color:var(--white);}
+
+    /* DIVIDER */
+    .divider {
+      position:relative;z-index:2;
+      display:flex;align-items:center;gap:20px;
+      padding:0 60px;margin:10px 0;opacity:.3;
+    }
+    .div-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--electric),transparent);}
+    .div-txt{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--electric);letter-spacing:4px;white-space:nowrap;}
+
+    /* SECTIONS */
+    section{position:relative;z-index:2;padding:80px 60px;}
+    .sec-hd{text-align:center;margin-bottom:60px;}
+    .sec-eye {
+      font-family:'Share Tech Mono',monospace;font-size:.7rem;
+      letter-spacing:6px;color:var(--electric);
+      text-transform:uppercase;display:block;margin-bottom:12px;
+    }
+    .sec-title {
+      font-family:'Orbitron',monospace;font-size:clamp(1.8rem,4vw,2.8rem);
+      font-weight:700;color:var(--white);
+    }
+    .sec-title span{color:var(--ice-blue);}
+
+    /* ABOUT */
+    .about-grid {
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:70px;max-width:1100px;margin:0 auto;align-items:center;
+    }
+    .about-frame {
+      border:1px solid var(--glass-border);border-radius:8px;
+      overflow:hidden;background:radial-gradient(ellipse at center,#0c0c30,#000008);
+      position:relative;
+    }
+    .about-frame::before {
+      content:'';position:absolute;inset:0;
+      border:1px solid rgba(68,68,255,.3);border-radius:8px;
+      z-index:2;pointer-events:none;
+    }
+    .about-img {
+      width:100%;display:block;object-fit:cover;height:420px;
+      filter:contrast(1.1) saturate(.85);
+    }
+    .fc{position:absolute;width:22px;height:22px;border-color:var(--gold);border-style:solid;z-index:3;}
+    .fc.tl{top:8px;left:8px;border-width:2px 0 0 2px;}
+    .fc.tr{top:8px;right:8px;border-width:2px 2px 0 0;}
+    .fc.bl{bottom:8px;left:8px;border-width:0 0 2px 2px;}
+    .fc.br{bottom:8px;right:8px;border-width:0 2px 2px 0;}
+    .rank-tag {
+      position:absolute;bottom:14px;left:14px;z-index:4;
+      font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:2px;
+      background:rgba(0,0,5,.9);border:1px solid var(--gold);color:var(--gold);
+      padding:4px 12px;border-radius:2px;
+    }
+    .about-text h3 {
+      font-family:'Orbitron',monospace;font-size:1.35rem;
+      color:var(--ice-blue);margin-bottom:16px;
+      text-shadow:0 0 15px rgba(0,207,255,.4);
+    }
+    .about-text p{font-size:1rem;color:var(--dim);line-height:1.9;margin-bottom:14px;}
+    .sbars{margin-top:26px;}
+    .srow{display:flex;align-items:center;gap:14px;margin-bottom:13px;}
+    .slbl{font-family:'Share Tech Mono',monospace;font-size:.7rem;letter-spacing:2px;color:var(--dim);width:72px;flex-shrink:0;}
+    .strk{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:10px;overflow:hidden;}
+    .sfill {
+      height:100%;border-radius:10px;
+      background:linear-gradient(90deg,var(--electric),var(--ice-blue));
+      width:0;transition:width 1.5s ease;
+      box-shadow:0 0 8px rgba(0,207,255,.5);
+    }
+    .sfill.on{width:var(--w);}
+    .sval{font-family:'Orbitron',monospace;font-size:.75rem;color:var(--ice-blue);width:36px;text-align:right;}
+
+    /* SKILLS / SHADOWS */
+    .chars-grid {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:22px;max-width:1100px;margin:0 auto;
+    }
+    .char-card {
+      background:linear-gradient(160deg,rgba(8,8,24,.95),rgba(4,4,15,.95));
+      border:1px solid var(--glass-border);
+      border-radius:8px;overflow:hidden;
+      transition:all .4s;cursor:pointer;position:relative;
+    }
+    .char-card:hover {
+      transform:translateY(-10px) scale(1.02);
+      border-color:var(--ice-blue);
+      box-shadow:0 20px 60px rgba(0,207,255,.2),0 0 0 1px rgba(0,207,255,.1);
+    }
+    .cimg-wrap {
+      height:210px;
+      background:radial-gradient(ellipse at bottom center,#0a0a30,#000008);
+      display:flex;align-items:flex-end;justify-content:center;
+      overflow:hidden;position:relative;
+    }
+    .cimg {
+      height:200px;width:auto;object-fit:contain;
+      transition:transform .4s;
+      filter:drop-shadow(0 0 20px rgba(68,68,255,.4));
+    }
+    .char-card:hover .cimg{transform:scale(1.09) translateY(-6px);}
+    .cbody{padding:18px;}
+    .cclass{font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:3px;color:var(--electric);margin-bottom:4px;}
+    .cname{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:8px;}
+    .cdesc{font-size:.82rem;color:var(--dim);line-height:1.55;margin-bottom:12px;}
+    .cpow{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--gold);display:flex;align-items:center;gap:6px;}
+    .cpow::before{content:'PWR';font-size:.58rem;color:var(--dim);}
+
+    /* PROJECTS */
+    .proj-grid {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+      gap:26px;max-width:1100px;margin:0 auto;
+    }
+    .proj-card {
+      background:rgba(4,4,15,.95);
+      border:1px solid var(--glass-border);border-radius:8px;
+      overflow:hidden;transition:all .4s;
+    }
+    .proj-card:hover{transform:translateY(-8px);border-color:var(--electric);box-shadow:0 20px 60px rgba(68,68,255,.2);}
+    .pthumb{height:170px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+    .pthumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s;filter:saturate(.6) brightness(.65);}
+    .proj-card:hover .pthumb img{transform:scale(1.1);filter:saturate(1) brightness(.8);}
+    .poverlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(4,4,15,.95));z-index:1;}
+    .prank {
+      position:absolute;top:12px;left:12px;z-index:2;
+      font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:2px;
+      background:rgba(0,0,5,.85);border:1px solid var(--gold);color:var(--gold);
+      padding:3px 10px;border-radius:2px;
+    }
+    .pbody{padding:20px;}
+    .ptag{font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:3px;color:var(--electric);margin-bottom:8px;text-transform:uppercase;}
+    .ptitle{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;color:var(--white);margin-bottom:10px;}
+    .pdesc{font-size:.84rem;color:var(--dim);line-height:1.7;margin-bottom:18px;}
+    .plinks{display:flex;gap:12px;}
+    .plink{
+      font-family:'Share Tech Mono',monospace;font-size:.7rem;letter-spacing:1px;
+      text-decoration:none;padding:8px 14px;border-radius:3px;transition:all .3s;border:1px solid;
+    }
+    .ld{color:var(--ice-blue);border-color:var(--ice-blue);}
+    .ld:hover{background:rgba(0,207,255,.1);}
+    .lc{color:var(--electric);border-color:var(--electric);}
+    .lc:hover{background:rgba(68,68,255,.1);}
+
+    /* CONTACT */
+    .contact-inner{
+      max-width:860px;margin:0 auto;
+      display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+    }
+    .cimg-frame{
+      border:1px solid var(--glass-border);border-radius:8px;overflow:hidden;background:#000008;position:relative;
+    }
+    .cimg-frame::before{content:'';position:absolute;inset:0;border:1px solid rgba(68,68,255,.25);z-index:2;pointer-events:none;border-radius:8px;}
+    .contact-img{width:100%;display:block;object-fit:cover;height:360px;filter:saturate(.8) contrast(1.1);}
+    .ctext h3{font-family:'Orbitron',monospace;font-size:1.35rem;color:var(--white);margin-bottom:14px;}
+    .ctext p{font-size:.95rem;color:var(--dim);line-height:1.8;margin-bottom:28px;}
+    .sbtns{display:flex;flex-direction:column;gap:12px;}
+    .sbtn{
+      display:flex;align-items:center;gap:12px;
+      padding:12px 18px;border-radius:4px;text-decoration:none;
+      border:1px solid var(--glass-border);background:var(--glass);
+      transition:all .3s;font-family:'Share Tech Mono',monospace;
+      font-size:.76rem;letter-spacing:2px;color:var(--dim);
+    }
+    .sbtn:hover{border-color:var(--electric);color:var(--ice-blue);transform:translateX(8px);background:rgba(68,68,255,.08);}
+    .sbtn .si{font-size:1.1rem;width:20px;}
+
+    /* FOOTER */
+    footer{
+      position:relative;z-index:2;text-align:center;padding:34px;
+      border-top:1px solid var(--glass-border);
+      font-family:'Share Tech Mono',monospace;font-size:.68rem;
+      letter-spacing:2px;color:rgba(232,232,255,.22);
+    }
+    footer span{color:var(--electric);}
+
+    /* ANIMS */
+    @keyframes fadeL{from{opacity:0;transform:translateX(-40px);}to{opacity:1;transform:translateX(0);}}
+    @keyframes fadeR{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+    .reveal.vis{opacity:1;transform:translateY(0);}
+
+    @media(max-width:900px){
+      nav{padding:14px 20px;} .nav-links{gap:18px;}
+      section{padding:60px 20px;}
+      .hero{flex-direction:column-reverse;padding:100px 20px 60px;text-align:center;}
+      .hero-right{flex:0;} .jinwoo-wrap{width:280px;height:320px;} .jinwoo-img{height:310px;}
+      .hero-stats{justify-content:center;} .hero-cta{justify-content:center;}
+      .about-grid,.contact-inner{grid-template-columns:1fr;}
+      .rune-ring{width:300px;height:300px;}
+      .divider{padding:0 20px;}
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- System Notification -->
+<div class="sys-popup" id="sysPop">
+  <button class="sys-close" onclick="document.getElementById('sysPop').remove()">✕</button>
+  <div class="sys-title">SYSTEM NOTIFICATION</div>
+  <div class="sys-msg" id="sysMsg"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="logo-rank">S-RANK</span>
+    SHADOW MONARCH
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">Profile</a></li>
+    <li><a href="#skills">Shadows</a></li>
+    <li><a href="#projects">Raids</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-rank-badge">◆ HUNTER RANK — S CLASS ◆ SHADOW MONARCH</div>
+    <h1 class="hero-name">
+      <span class="l1">SUNG</span>
+      <span class="l2">JIN-WOO</span>
+    </h1>
+    <p class="hero-sub">// ARISE — FULL STACK DEVELOPER</p>
+    <p class="hero-desc">The weakest hunter who became the strongest. I build immersive digital experiences from the abyss of the backend to the summit of the UI — with the power of shadows and code.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-val">∞</div>
+        <div class="stat-lbl">POWER LVL</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">5+</div>
+        <div class="stat-lbl">YRS ACTIVE</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">40+</div>
+        <div class="stat-lbl">RAIDS WON</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-arise">Arise ⚔</a>
+      <a href="#contact" class="btn btn-cmd">Command Me</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="jinwoo-wrap">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+      <div class="rune-ring"></div>
+      <img class="jinwoo-img"
+        src="https://pnganime.com/web/image-thumbnails/433/785-lg.png"
+        alt="Sung Jin-Woo"
+        onerror="this.src='https://pnganime.com/web/image-thumbnails/321/637-lg.png'"
+      />
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-txt">◆ STATUS WINDOW ◆</div><div class="div-line"></div></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-hd reveal">
+    <span class="sec-eye">[ PLAYER PROFILE ]</span>
+    <h2 class="sec-title">About the <span>Hunter</span></h2>
+  </div>
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-frame">
+        <div class="fc tl"></div><div class="fc tr"></div>
+        <div class="fc bl"></div><div class="fc br"></div>
+        <img class="about-img"
+          src="https://pnganime.com/web/image-thumbnails/522/880-lg.png"
+          alt="Sung Jin-Woo Coat"
+          onerror="this.style.minHeight='300px';this.alt='Image unavailable'"
+        />
+        <div class="rank-tag">▶ S-RANK — SHADOW MONARCH</div>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <h3>// PLAYER INFO</h3>
+      <p>Born as the weakest E-rank hunter, I crawled through double dungeons and survived near-death to become the sole player chosen by the System. Today I wield shadows and code with equal precision.</p>
+      <p>5+ years shipping production software — from scalable microservices to pixel-perfect animations. Every project is a dungeon, every bug is a boss. I don't stop until the gate closes.</p>
+      <div class="sbars">
+        <div class="srow"><span class="slbl">STR</span><div class="strk"><div class="sfill" style="--w:94%"></div></div><span class="sval">94</span></div>
+        <div class="srow"><span class="slbl">AGI</span><div class="strk"><div class="sfill" style="--w:88%"></div></div><span class="sval">88</span></div>
+        <div class="srow"><span class="slbl">INT</span><div class="strk"><div class="sfill" style="--w:97%"></div></div><span class="sval">97</span></div>
+        <div class="srow"><span class="slbl">PER</span><div class="strk"><div class="sfill" style="--w:91%"></div></div><span class="sval">91</span></div>
+        <div class="srow"><span class="slbl">VIT</span><div class="strk"><div class="sfill" style="--w:84%"></div></div><span class="sval">84</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-txt">◆ SHADOW ARMY ◆</div><div class="div-line"></div></div>
+
+<!-- SKILLS / SHADOWS -->
+<section id="skills" style="background:rgba(68,68,255,.025)">
+  <div class="sec-hd reveal">
+    <span class="sec-eye">[ SHADOW EXTRACTION ]</span>
+    <h2 class="sec-title">My <span>Shadow Army</span></h2>
+  </div>
+  <div class="chars-grid">
+
+    <div class="char-card reveal">
+      <div class="cimg-wrap">
+        <img class="cimg" src="https://pnganime.com/web/image-thumbnails/469/824-lg.png" alt="Igris Shadow Knight"/>
+      </div>
+      <div class="cbody">
+        <div class="cclass">Shadow Knight</div>
+        <div class="cname">IGRIS — React / TypeScript</div>
+        <div class="cdesc">Most loyal shadow. Guards every front-end battle — hooks, context, SSR, and blazing performance.</div>
+        <div class="cpow">◆◆◆◆◆ 95</div>
+      </div>
+    </div>
+
+    <div class="char-card reveal">
+      <div class="cimg-wrap">
+        <img class="cimg" src="https://pnganime.com/web/image-thumbnails/225/365-lg.png" alt="Beru Shadow Marshal"/>
+      </div>
+      <div class="cbody">
+        <div class="cclass">Shadow Marshal</div>
+        <div class="cname">BERU — Node / Python / APIs</div>
+        <div class="cdesc">The fearsome backend marshal. REST, GraphQL, async runtimes — nothing escapes Beru's claws.</div>
+        <div class="cpow">◆◆◆◆◆ 92</div>
+      </div>
+    </div>
+
+    <div class="char-card reveal">
+      <div class="cimg-wrap">
+        <img class="cimg" src="https://pnganime.com/web/image-thumbnails/516/874-lg.png" alt="Cha Hae-In"/>
+      </div>
+      <div class="cbody">
+        <div class="cclass">S-Rank Hunter</div>
+        <div class="cname">CHA HAE-IN — UI/UX Design</div>
+        <div class="cdesc">Elegant and precise. Transforms complex flows into intuitive interfaces that feel like enchantments.</div>
+        <div class="cpow">◆◆◆◆◆ 90</div>
+      </div>
+    </div>
+
+    <div class="char-card reveal">
+      <div class="cimg-wrap">
+        <img class="cimg" src="https://pnganime.com/web/image-thumbnails/320/636-lg.png" alt="Shadow Blades"/>
+      </div>
+      <div class="cbody">
+        <div class="cclass">Dual Wielder</div>
+        <div class="cname">BLADES — DevOps / Cloud</div>
+        <div class="cdesc">Docker, AWS, CI/CD pipelines — twin blades that slash through infrastructure bottlenecks.</div>
+        <div class="cpow">◆◆◆◆◇ 82</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-txt">◆ DUNGEON CLEAR ◆</div><div class="div-line"></div></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-hd reveal">
+    <span class="sec-eye">[ COMPLETED RAIDS ]</span>
+    <h2 class="sec-title">Featured <span>Raids</span></h2>
+  </div>
+  <div class="proj-grid">
+
+    <div class="proj-card reveal">
+      <div class="pthumb">
+        <img src="https://pnganime.com/web/image-thumbnails/508/864-lg.png" alt="Solo Leveling Arise"/>
+        <div class="poverlay"></div>
+        <span class="prank">S-RANK GATE</span>
+      </div>
+      <div class="pbody">
+        <div class="ptag">◆ Full Stack Platform</div>
+        <div class="ptitle">Shadow Gate — Hunter Network</div>
+        <div class="pdesc">Real-time guild management with live dungeon tracking, raid scheduling, and hunter ranking. Built to handle S-rank loads.</div>
+        <div class="plinks">
+          <a href="#" class="plink ld">▶ ENTER GATE</a>
+          <a href="#" class="plink lc">&lt;/&gt; CODE</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal">
+      <div class="pthumb">
+        <img src="https://pnganime.com/web/image-thumbnails/321/637-lg.png" alt="Jinwoo Full Body"/>
+        <div class="poverlay"></div>
+        <span class="prank">A-RANK GATE</span>
+      </div>
+      <div class="pbody">
+        <div class="ptag">◆ AI Integration</div>
+        <div class="ptitle">System Interface — AI Companion</div>
+        <div class="pdesc">Voice-driven AI productivity app inspired by the System window — quests, rewards, and daily stat tracking.</div>
+        <div class="plinks">
+          <a href="#" class="plink ld">▶ ENTER GATE</a>
+          <a href="#" class="plink lc">&lt;/&gt; CODE</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal">
+      <div class="pthumb">
+        <img src="https://pnganime.com/web/image-thumbnails/226/364-lg.png" alt="Tusk Shadow"/>
+        <div class="poverlay"></div>
+        <span class="prank">S-RANK GATE</span>
+      </div>
+      <div class="pbody">
+        <div class="ptag">◆ 3D / WebGL</div>
+        <div class="ptitle">Abyss Realm — 3D Portal</div>
+        <div class="pdesc">Immersive WebGL dungeon explorer with Three.js — procedural generation, particle shadows, spatial audio.</div>
+        <div class="plinks">
+          <a href="#" class="plink ld">▶ ENTER GATE</a>
+          <a href="#" class="plink lc">&lt;/&gt; CODE</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal">
+      <div class="pthumb">
+        <img src="https://pnganime.com/web/image-thumbnails/517/875-lg.png" alt="Cha Hae-In Sword"/>
+        <div class="poverlay"></div>
+        <span class="prank">A-RANK GATE</span>
+      </div>
+      <div class="pbody">
+        <div class="ptag">◆ Mobile App</div>
+        <div class="ptitle">Hunter Rank Tracker — Mobile</div>
+        <div class="pdesc">React Native fitness app with RPG progression — level up real-world stats, track training quests daily.</div>
+        <div class="plinks">
+          <a href="#" class="plink ld">▶ ENTER GATE</a>
+          <a href="#" class="plink lc">&lt;/&gt; CODE</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-txt">◆ OPEN CHANNEL ◆</div><div class="div-line"></div></div>
+
+<!-- CONTACT -->
+<section id="contact" style="background:rgba(68,68,255,.02)">
+  <div class="sec-hd reveal">
+    <span class="sec-eye">[ SEND COMMAND ]</span>
+    <h2 class="sec-title">Issue a <span>Command</span></h2>
+  </div>
+  <div class="contact-inner">
+    <div class="cimg-frame reveal">
+      <img class="contact-img"
+        src="https://pnganime.com/web/image-thumbnails/220/370-lg.png"
+        alt="Sung Jin-Woo"
+        onerror="this.src='https://pnganime.com/web/image-thumbnails/224/366-lg.png'"
+      />
+    </div>
+    <div class="ctext reveal">
+      <h3>// SHADOW MONARCH AWAITS</h3>
+      <p>Have a project that needs an S-Rank developer? Want to collaborate on a dungeon raid? Or just want to talk code? The channel is open, Hunter.</p>
+      <div class="sbtns">
+        <a href="#" class="sbtn"><span class="si">🐙</span> github.com/sungjinwoo</a>
+        <a href="#" class="sbtn"><span class="si">🐦</span> @shadowmonarch_dev</a>
+        <a href="#" class="sbtn"><span class="si">📧</span> jinwoo@shadowarmy.dev</a>
+        <a href="#" class="sbtn"><span class="si">💼</span> LinkedIn — Sung Jin-Woo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>SHADOW MONARCH DOMAIN © 2025 — Forged with <span>ARISE</span> &amp; Dark Magic — Powered by the System</p>
+</footer>
+
+<script>
+// Cursor
+const cur=document.getElementById('cursor'),dot=document.getElementById('cursor-dot');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';
+});
+document.querySelectorAll('a,button,.char-card,.proj-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='30px';cur.style.height='30px';cur.style.borderColor='#ffcc00';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='16px';cur.style.height='16px';cur.style.borderColor='#00cfff';});
+});
+
+// Background canvas
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();window.addEventListener('resize',resizeCanvas);
+
+const stars=Array.from({length:220},()=>({
+  x:Math.random()*canvas.width,y:Math.random()*canvas.height,
+  r:Math.random()*1.3+0.2,o:Math.random(),speed:Math.random()*.006+.002,
+  c:['#4040ff','#00cfff','#8800ff','#ffffff','#ffcc00'][Math.floor(Math.random()*5)]
+}));
+
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function drawBg(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // grid
+  ctx.strokeStyle='rgba(68,68,255,0.035)';ctx.lineWidth=1;
+  const gs=90;
+  for(let x=0;x<canvas.width;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+  for(let y=0;y<canvas.height;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+  // stars
+  stars.forEach(s=>{
+    s.o+=s.speed;
+    const op=0.2+Math.abs(Math.sin(s.o))*0.8;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${hexToRgb(s.c)},${op})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// System typing popup
+const sysMsg=document.getElementById('sysMsg');
+const fullMsg='You have entered the domain of the <strong>Shadow Monarch</strong>. Proceed with caution, Hunter.';
+if(sysMsg){
+  sysMsg.innerHTML='';
+  let i=0;const plain=fullMsg.replace(/<[^>]+>/g,'');
+  const typed=()=>{
+    if(i<=plain.length){
+      const before=plain.slice(0,i);
+      sysMsg.innerHTML=fullMsg.replace(plain,before);
+      i++;setTimeout(typed,22);
+    }
+  };
+  setTimeout(typed,2500);
+}
+
+// Scroll reveal
+const revs=document.querySelectorAll('.reveal');
+const ro=new IntersectionObserver(e=>{
+  e.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('vis');
+      en.target.querySelectorAll('.sfill').forEach(f=>f.classList.add('on'));
+    }
+  });
+},{threshold:.12});
+revs.forEach(r=>ro.observe(r));
+</script>
+</body>
+</html>
